@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BD Rent Prediction</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #f8f9fa;
+            padding-top: 40px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 720px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgb(0 0 0 / 0.1);
+        }
+        h1 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: #343a40;
+            text-align: center;
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        .btn-primary, .btn-secondary {
+            padding: 12px;
+            font-size: 1.1rem;
+        }
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e9f7ef;
+            border: 1px solid #28a745;
+            border-radius: 6px;
+            color: #155724;
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container shadow-sm">
+        <h1>BD Rent Prediction</h1>
+
+        <form method="POST" action="/">
+            <div class="mb-3">
+                <label for="location" class="form-label">Location</label>
+                <select id="location" name="location" class="form-select" required>
+                    <option value="" disabled selected>Select location</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc }}" {% if loc == request.form.get('location') %}selected{% endif %}>{{ loc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Area (sqft)</label>
+                    <input type="number" step="any" name="area_sqft" class="form-control" required value="{{ request.form.area_sqft or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Bedrooms</label>
+                    <input type="number" name="bedrooms" class="form-control" required value="{{ request.form.bedrooms or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Floors</label>
+                    <input type="number" name="floors" class="form-control" required value="{{ request.form.floors or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Attached Bathrooms</label>
+                    <input type="number" name="attached_bathrooms" class="form-control" required value="{{ request.form.attached_bathrooms or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Non-Attached Bathrooms</label>
+                    <input type="number" name="nonattached_bathrooms" class="form-control" required value="{{ request.form.nonattached_bathrooms or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Number of Balconies</label>
+                    <input type="number" name="no_of_balcony" class="form-control" required value="{{ request.form.no_of_balcony or '' }}">
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <!-- Binary options -->
+            <div class="row g-3">
+                {% set binary_fields = [
+                    ('tiles', 'Tiles'),
+                    ('new_building', 'New Building'),
+                    ('lift_available', 'Lift Available'),
+                    ('service_rent_incld', 'Service Rent Included'),
+                    ('public_transport', 'Near Public Transport')
+                ] %}
+                {% for field, label in binary_fields %}
+                <div class="col-md-6">
+                    <label class="form-label">{{ label }}</label>
+                    <select name="{{ field }}" class="form-select" required>
+                        <option value="yes" {% if request.form.get(field) == 'yes' %}selected{% endif %}>Yes</option>
+                        <option value="no" {% if request.form.get(field) == 'no' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Buttons: Predict and Reset -->
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-primary flex-grow-1 me-2">Predict Rent</button>
+                <button type="reset" class="btn btn-secondary flex-grow-1">Reset</button>
+            </div>
+        </form>
+
+        {% if result is not none %}
+            <div class="result-box">
+                Predicted Rent (BDT): <strong>{{ result }}</strong>
+            </div>
+        {% endif %}
+    </div>
+<script>
+  document.querySelector('button[type="reset"]').addEventListener('click', function(e) {
+    e.preventDefault();  // prevent default reset behavior
+
+    const form = e.target.form;
+    form.reset();
+
+    // Clear all input values forcibly
+    form.querySelectorAll('input, select').forEach(input => {
+      if(input.type === 'select-one') {
+        input.selectedIndex = 0;
+      } else {
+        input.value = '';
+      }
+    });
+
+    // Hide result box
+    const resultBox = document.querySelector('.result-box');
+    if (resultBox) {
+      resultBox.style.display = 'none';
+      resultBox.innerHTML = '';
+    }
+  });
+</script>
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
